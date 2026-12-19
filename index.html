@@ -1306,7 +1306,7 @@
         return (state.phase === 'play' || state.phase === 'cut') && (state.level > 1 || state.elapsed > 0 || state.fails > 0 || state.cleared > 0);
       }
       function saveGame() {
-        if (state.phase === 'done' || state.phase === 'over' || state.phase === 'ready' || !(state.level > 1 || state.elapsed > 0 || state.fails > 0)) { removeKey(STORAGE.game); return; }
+        if (!hasProgress()) return;
         writeJSON(STORAGE.game, { mode: state.mode, level: state.level, elapsed: Math.round(state.elapsed), fails: state.fails, perfects: state.perfects, cleared: state.cleared });
       }
       // 落刀动画期间（phase === 'cut'）如果页面被隐藏 / 关闭，rAF 会停掉，结算被推迟；
@@ -1346,6 +1346,7 @@
         if (state.phase !== 'play' || state.paused) return;
         countPlayTime();
         state.paused = true; renderUI();
+        saveGame();
       }
       function resumeGame() {
         if (state.phase === 'ready') {
@@ -1856,8 +1857,8 @@
           }
         });
 
-        document.addEventListener('visibilitychange', () => { if (document.hidden) { settleCut(); pauseGame(); saveGame(); } });
-        window.addEventListener('pagehide', () => { settleCut(); pauseGame(); saveGame(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) { settleCut(); pauseGame(); } });
+        window.addEventListener('pagehide', () => { settleCut(); pauseGame(); });
         window.addEventListener('resize', scheduleResize);
         if ('ResizeObserver' in window) new ResizeObserver(scheduleResize).observe(els.stage);
       }
