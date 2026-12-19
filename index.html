@@ -1331,8 +1331,10 @@
         state.paused = false; state.resume = false; particles = [];
         removeKey(STORAGE.game);
         savePrefs();
-        if (autostart) startLevel();
-        else {
+        if (autostart) {
+          startLevel();
+          els.stage.focus({ preventScroll: true });
+        } else {
           const p = params(levelIndex());
           cur = { p, pts: makeShape(p).pts, win: 0, angle: Math.random() * Math.PI * 2, dir: 1, spawn: 1 };
           cut = null; els.stageResult.hidden = true;
