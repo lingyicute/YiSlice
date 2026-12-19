@@ -1883,7 +1883,9 @@
         } else {
           newRun(state.mode, false);
         }
-        if (!prefs.seenHelp) setTimeout(showHelp, 350);
+        if (!prefs.seenHelp) setTimeout(() => {
+          if (!modalToken && state.phase === 'ready' && els.menuPopover.hidden && els.palettePopover.hidden) showHelp();
+        }, 350);
         requestAnimationFrame(t => { lastTs = t; requestAnimationFrame(frame); });
       }
       init();
