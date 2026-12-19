@@ -1181,14 +1181,18 @@
         els.modal.innerHTML = html;
         els.modalLayer.classList.remove('is-closing');
         els.modalLayer.hidden = false;
+        els.modalLayer.inert = false;
         modalOpen = true; modalDismissible = dismissible; modalOnClose = onClose;
         lastFocus = document.activeElement;
+        $('header').inert = $('main').inert = true;
         if (state.phase === 'play' && !state.paused) pauseGame();
         els.modal.focus({ preventScroll: true });
       }
       function closeModal(immediate = false) {
         if (!modalOpen) return;
         modalOpen = false;
+        els.modalLayer.inert = true;
+        $('header').inert = $('main').inert = false;
         const cb = modalOnClose; modalOnClose = null;
         const token = ++modalToken;
         const finish = () => {
