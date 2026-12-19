@@ -1291,6 +1291,13 @@
       };
 
       // ===== 流程 =====
+      // 动画步长有上限，成绩按实际游玩时间累计，暂停和落刀时补齐最后一帧。
+      let lastPlayTime = 0;
+      function countPlayTime() {
+        const now = performance.now();
+        state.elapsed += now - lastPlayTime;
+        lastPlayTime = now;
+      }
       function hasProgress() {
         return (state.phase === 'play' || state.phase === 'cut') && (state.level > 1 || state.elapsed > 0 || state.fails > 0 || state.cleared > 0);
       }
@@ -1310,6 +1317,7 @@
         cut = null;
         els.stageResult.hidden = true;
         state.phase = 'play';
+        lastPlayTime = performance.now();
         renderUI();
       }
       // 开一局新的。autostart：直接开始计时；否则停在“准备好了吗”。
@@ -1330,6 +1338,7 @@
       }
       function pauseGame() {
         if (state.phase !== 'play' || state.paused) return;
+        countPlayTime();
         state.paused = true; renderUI();
       }
       function resumeGame() {
@@ -1341,6 +1350,7 @@
         }
         if (!state.paused) return;
         if (state.resume) { state.resume = false; if (!cur || state.phase !== 'play') startLevel(); }
+        lastPlayTime = performance.now();
         state.paused = false; renderUI();
         els.stage.focus({ preventScroll: true });
       }
@@ -1363,6 +1373,7 @@
       // 落刀：以画面上看到的角度为准，面积用精确的多边形裁剪计算。
       function doCut() {
         if (state.phase !== 'play' || state.paused || modalOpen || !cur) return;
+        countPlayTime();
         const rot = rotatePts(cur.pts, cur.angle);
         const total = polyArea(rot);
         cur.spawn = 1;   // 出生动画未结束就落刀时，整图要先回到满尺寸，否则刀光期间的图形比切下来的两半小
@@ -1758,7 +1769,7 @@
           if (state.phase === 'play') {
             cur.angle += cur.dir * cur.p.omega * dt;
             cur.spawn = Math.min(1, cur.spawn + dt / 0.4);
-            state.elapsed += dt * 1000;
+            countPlayTime();
             updateTime();
             animating = true;
           } else if (state.phase === 'ready') {
@@ -1840,7 +1851,7 @@
         });
 
         document.addEventListener('visibilitychange', () => { if (document.hidden) { settleCut(); pauseGame(); saveGame(); } });
-        window.addEventListener('pagehide', () => { settleCut(); saveGame(); });
+        window.addEventListener('pagehide', () => { settleCut(); pauseGame(); saveGame(); });
         window.addEventListener('resize', scheduleResize);
         if ('ResizeObserver' in window) new ResizeObserver(scheduleResize).observe(els.stage);
       }
